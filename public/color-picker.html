@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>DevDesk 屏幕取色</title>
+  <link rel="stylesheet" href="color-picker.css">
+</head>
+<body>
+  <canvas id="screen" aria-label="桌面取色画面"></canvas>
+  <div id="lens" hidden>
+    <div class="zoom-wrap"><canvas id="zoom" width="143" height="143"></canvas><span class="crosshair"></span></div>
+    <div class="sample"><span id="swatch"></span><strong id="hex">#000000</strong></div>
+  </div>
+  <div id="region-selection" hidden aria-hidden="true"></div>
+  <div id="region-size" hidden aria-hidden="true"></div>
+  <div id="help">
+    <div id="instruction">点击取色 · Esc / 右键取消</div>
+    <span id="hint">桌面快照 · 支持应用外与多显示器</span>
+    <span id="error" role="alert" hidden></span>
+  </div>
+  <script src="color-picker.js"></script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+# 依赖与生成的构建、分发产物
+node_modules/
+/.build/
+/dist/
+/release/
+
+# 便携用户数据：适用于各级目录，禁止随源码提交
+data/
+
+# 自动化测试输出、日志与临时文件
+/tests/artifacts/
+/coverage/
+/playwright-report/
+/test-results/
+*.log
+*.tmp
+
+# 本地编辑器与系统文件
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# 本地环境变量、私钥及代码签名凭据
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore

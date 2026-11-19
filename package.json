@@ -1,0 +1,99 @@
+{
+  "name": "devdesk-offline",
+  "version": "1.0.8",
+  "description": "Offline portable developer toolkit for Windows and macOS",
+  "author": "DevDesk",
+  "private": true,
+  "main": "src/main.cjs",
+  "scripts": {
+    "build": "node scripts/build.cjs",
+    "start": "npm run build && electron .",
+    "test": "node --test tests/*.test.cjs",
+    "test:ui": "node scripts/smoke.cjs",
+    "test:interactions": "node scripts/interactions.cjs",
+    "dist": "npm run dist:win",
+    "dist:win": "npm run build && node scripts/prepare-runtime.cjs && electron-builder --win portable --x64",
+    "dist:mac": "node scripts/build-mac.cjs",
+    "dist:mac:arm64": "node scripts/build-mac.cjs --arm64",
+    "dist:mac:x64": "node scripts/build-mac.cjs --x64",
+    "dist:mac:all": "node scripts/build-mac.cjs --all",
+    "check:mac": "node scripts/build-mac.cjs --check"
+  },
+  "dependencies": {
+    "diff": "^8.0.2",
+    "lucide-react": "^0.468.0",
+    "qrcode": "^1.5.4",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "sm-crypto": "^0.4.0",
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "electron": "45.3.3",
+    "electron-builder": "26.18.0",
+    "esbuild": "^0.25.0",
+    "jsqr": "^1.4.0",
+    "playwright": "^1.56.0"
+  },
+  "build": {
+    "appId": "local.devdesk.toolkit",
+    "productName": "DevDesk",
+    "asar": true,
+    "electronDist": ".build/electron",
+    "directories": {
+      "output": "release/final"
+    },
+    "files": [
+      "dist/**/*",
+      "src/main.cjs",
+      "src/i18n.cjs",
+      "src/locales/**/*",
+      "src/app-platform.cjs",
+      "src/screen-platform.cjs",
+      "src/preload.cjs",
+      "src/core.cjs",
+      "src/request-import.cjs",
+      "src/cron.cjs",
+      "src/sql-tools.cjs",
+      "src/text-tools.cjs",
+      "src/structural-diff.cjs",
+      "src/ideas-data.cjs",
+      "src/ideas-storage.cjs",
+      "src/core-worker.cjs",
+      "src/sm4.cjs",
+      "src/screen-picker.cjs",
+      "src/screen-geometry.cjs",
+      "src/recording-format.cjs",
+      "src/color-picker-preload.cjs",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "assets/icon.ico"
+    },
+    "portable": {
+      "artifactName": "DevDesk-${version}-Windows-x64.exe"
+    },
+    "mac": {
+      "target": ["zip"],
+      "artifactName": "DevDesk-${version}-macOS-${arch}.${ext}",
+      "category": "public.app-category.developer-tools",
+      "icon": "assets/icon.icns",
+      "minimumSystemVersion": "13.0.0",
+      "hardenedRuntime": true,
+      "identity": "-",
+      "notarize": false
+    },
+    "dmg": {
+      "artifactName": "DevDesk-${version}-macOS-${arch}.${ext}",
+      "contents": [{ "x": 200, "y": 170, "type": "file" }]
+    }
+  }
+}

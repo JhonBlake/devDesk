@@ -1,0 +1,85 @@
+DevDesk macOS 构建与使用说明
+
+范围
+支持 macOS 13 Ventura 及更新版本，分别构建 Apple Silicon（arm64）和 Intel（x64）。
+默认产物是 ZIP：解压得到 DevDesk.app，无需安装运行时。应用运行时保持完全离线。
+当前开发主机是 Windows；这里提供的是 Mac 构建入口，不是已经通过实机验证的 Mac 成品。
+Windows 原有便携 EXE 及用户 data 不受此次适配影响。
+
+一、准备 Mac 构建环境
+在 Mac 上准备 Node.js 24 和本项目源码，保留 src、public、scripts、assets、tests、package.json、package-lock.json。
+不要把用户 data、Windows node_modules、.build、release 或 tests/artifacts 当作 Mac 构建依赖搬过去。
+开发依赖必须是适配 Mac 的安装结果。首次 npm ci 可能需要联网；若必须离线构建，请事先备齐可信的依赖缓存及对应 Mac 运行时。
+联网准备依赖与“成品应用离线运行”是不同阶段；构建脚本不会自动下载安装运行时，也不会上传代码或发布产物。
+
+运行时固定为 package.json 指定的 Electron 45.3.3。
+本机架构默认读取 node_modules/electron/dist，应包含完整 Electron.app、version、LICENSE 和 LICENSES.chromium.html。
+双架构构建需要事先分别准备两套完整、已解压的 Darwin 运行时，并设置对应环境变量，例如：
+
+export DEVDESK_ELECTRON_ARM64_DIR="/绝对路径/electron-darwin-arm64"
+export DEVDESK_ELECTRON_X64_DIR="/绝对路径/electron-darwin-x64"
+
+必须保留 Electron.app 内部的相对符号链接与可执行权限。不能使用 Windows electron.exe，也不能仅复制一个 Mac 可执行文件。
+
+二、检查与构建
+在 Mac 上打开终端，进入项目目录执行：
+
+npm run check:mac
+npm test
+npm run dist:mac
+
+分别指定芯片：
+
+npm run dist:mac:arm64
+npm run dist:mac:x64
+
+两套运行时均已备齐后：
+
+npm run check:mac -- --all
+npm run dist:mac:all
+
+输出位于 release/mac，文件名包含版本及架构，例如 DevDesk-<版本>-macOS-arm64.zip。
+Apple Silicon 用户选择 arm64；Intel 用户选择 x64。
+--check 只检查本地前提，不等于完成构建、签名验证或实机测试。在 Windows 上会明确报告不可构建，不会产生伪 Mac 包。
+
+三、可选 DMG
+默认 ZIP 不需要额外 DMG 构建工具。
+若还需要 DMG，先在 Mac 准备本机可运行的完整 dmgbuild 工具目录，将环境变量指向其可执行文件：
+
+export CUSTOM_DMGBUILD_PATH="/绝对路径/dmgbuild"
+npm run dist:mac:arm64 -- --dmg
+
+该命令生成 ZIP 和 DMG。缺少本地工具会明确停止，不自动下载。
+DMG 中不提供通往系统 /Applications 的快捷方式，以免误导用户把需要同级 data 写权限的应用放入不可写目录。
+
+四、签名边界
+默认执行本地 ad-hoc 签名，保留 hardened runtime；不是跳过签名，也不等于 Apple Developer ID 签名或 Apple 公证。
+此入口强制要求签名完成，禁止自动公证、发布和证书下载。需要使用自己的本地签名身份时，可显式设置 CSC_NAME；使用本地 CSC_LINK 时也需要明确 CSC_NAME。
+没有 Apple 公证的分发包可能被 Gatekeeper 提示或阻止。不要关闭系统安全保护；确认来源后依照 macOS 系统提供的打开方式处理，或使用经过 Developer ID 签名和公证的正式版本。
+Apple 签名、公证及跨设备分发验证需要另行在有相应凭据的 Mac 环境完成。
+
+五、使用与数据
+解压 ZIP 后，在 Finder 中把完整 DevDesk.app 移到本人可写的固定文件夹，例如个人目录下单独的 DevDesk 文件夹，再双击打开。
+若使用 DMG，先把 DevDesk.app 拖出磁盘映像，不要直接在只读 DMG 内运行。
+程序会把 data 放在 DevDesk.app 旁，不写入 .app/Contents，也不静默改存到其他目录。
+macOS 临时隔离运行或目录不可写时，应用会提示移动位置并停止启动，以免产生不持久的数据副本。
+迁移时把 DevDesk.app 与同级 data 一起移动。不要让两份同时运行的程序共享一套 data。
+Mac 使用 Cmd+K 搜索、Cmd+Enter 执行或添加灵感、Cmd+V 粘贴；请求构建默认 Bash。
+关闭最后一个窗口或 Cmd+Q 都会先保存记录；录屏未停止或保存失败时会阻止退出。
+
+六、屏幕权限与仍需实机验收的项目
+取色、截图、录屏首次使用时按系统提示授权。
+若已拒绝，在“系统设置 → 隐私与安全性 → 屏幕录制（或屏幕与系统音频录制）”允许 DevDesk，然后完全退出并重开。
+应用不会自行修改权限；系统不支持通过麦克风授权 API 申请屏幕录制权限。
+Mac 屏幕画面按 DIP 布局和 Retina backing pixels 区分处理，色值通过裁剪后的 PNG 读取，不假设 Windows 位图字节顺序。
+无法可靠匹配显示器、图像分辨率与窗口覆盖范围时会报错停止，而不是输出可能错位的选区。
+
+交付 Mac 成品前仍需在真实 Mac 检查：
+- Apple Silicon 与 Intel 启动、签名及 Gatekeeper 行为。
+- 首次授权、拒绝后重新授权、完全退出重开。
+- Retina/缩放/多显示器、负坐标、菜单栏、其他全屏应用及 Space 切换。
+- 取色精度、截图剪贴板、区域 MP4/WebM 录屏的实际尺寸与边缘。
+- Cmd+Q 保存成功/失败、录屏阻止关闭、重启后工作记录和灵感草稿恢复。
+- 对构建出的 .app 执行归档内容检查：node scripts/verify-package.cjs "/实际路径/DevDesk.app"。
+
+本次 Windows 自动化回归和模拟 Mac 分支测试不能代替上述 Mac 实机验收。
