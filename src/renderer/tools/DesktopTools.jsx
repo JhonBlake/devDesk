@@ -155,11 +155,11 @@ function changeNotes(entries) {
   announceNotes();
 }
 
-export function NotesTool({ notify }) {
+export function NotesTool({ notify, isActive = true }) {
   const { t } = useI18n();
   const feedback = useFeedback(notify);
   const [, redraw] = useState(0);
-  const [today] = useState(localDay);
+  const [today, setToday] = useState(localDay);
   const [selected, setSelected] = useState(today);
   const [newDate, setNewDate] = useState(today);
   const [from, setFrom] = useState(`${today.slice(0, 7)}-01`);
@@ -193,6 +193,34 @@ export function NotesTool({ notify }) {
       });
     };
   }, [feedback]);
+  useEffect(() => {
+    if (!isActive) return;
+    // Tools stay mounted while hidden. Recompute the local day on every entry,
+    // without remounting the editor/ideas or changing the user's summary range.
+    let openedDay;
+    const openToday = () => {
+      openedDay = localDay();
+      // The shared writer owns all dated entries; changing the view must never
+      // move yesterday's pending edits into today's entry or bypass close flush.
+      void flushNotes();
+      setToday(openedDay);
+      setSelected(openedDay);
+      setNewDate(openedDay);
+    };
+    openToday();
+    const refreshOnReturn = () => {
+      // Refresh after sleep, minimization or a clock/timezone change. Same-day
+      // focus must preserve manual history selection and unfinished date input.
+      // No midnight timer: never switch the target date while the user is typing.
+      if (document.visibilityState !== 'hidden' && localDay() !== openedDay) openToday();
+    };
+    window.addEventListener('focus', refreshOnReturn);
+    document.addEventListener('visibilitychange', refreshOnReturn);
+    return () => {
+      window.removeEventListener('focus', refreshOnReturn);
+      document.removeEventListener('visibilitychange', refreshOnReturn);
+    };
+  }, [isActive]);
   const { entries, loaded, loading, error, revision, savedRevision, savePromise } = notesStore;
   const dates = [...new Set([...Object.keys(entries), today, selected])].sort().reverse();
   const rangeValid = validDay(from) && validDay(to) && from <= to;

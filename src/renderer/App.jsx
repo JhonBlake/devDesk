@@ -122,7 +122,7 @@ function App() {
       <main className="workspace-scroll" ref={workspaceRef} tabIndex={0} aria-label={t('{name}内容', { name: t(tool.name) })}><div className="workspace">
         {storageError && <div className="warning-box" role="status">{t(storageError)}</div>}
         <div className="page-heading"><div><div className="eyebrow">{t(tool.group)}<span>/</span>OFFLINE TOOLKIT</div><h1>{t(tool.name)}</h1><p>{t(tool.desc)}</p></div><div className="heading-icon"><tool.icon size={29} strokeWidth={1.5} /></div></div>
-        {tools.filter(item => visited.has(item.id)).map(item => <div className="tool-view" hidden={current !== item.id} key={item.id}><ToolBoundary><item.component notify={notify} /></ToolBoundary></div>)}
+        {tools.filter(item => visited.has(item.id)).map(item => <div className="tool-view" hidden={current !== item.id} key={item.id}><ToolBoundary><item.component notify={notify} isActive={current === item.id} /></ToolBoundary></div>)}
         <footer className="workspace-footer"><span>{t('所有处理都在你的电脑上完成')}</span><span>DevDesk {info?.version || '1.0.0'}<span className="footer-sep">·</span>{platformLabel}</span></footer>
       </div></main>
     </div>
