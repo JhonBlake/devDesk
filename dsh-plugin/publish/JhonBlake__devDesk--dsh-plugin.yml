@@ -1,0 +1,8 @@
+url: https://github.com/JhonBlake/devDesk/tree/main/dsh-plugin
+name: JhonBlake/devDesk#dsh-plugin
+category: dev
+icon: https://raw.githubusercontent.com/JhonBlake/devDesk/main/assets/icon.png
+tarball: https://github.com/JhonBlake/devDesk/releases/download/v0.1.1/dsh-devdesk-0.1.1.tgz
+description:
+  en: Developer toolbox with 18 tools (JSON, JWT, SQL, Cron, text diff, encoding, hashing, QR codes, screen capture and daily notes) that opens in the DSH sidebar and makes no model calls.
+  zh: 在 DSH 侧栏打开的开发工具箱，包含 JSON、JWT、SQL、Cron、文本比对、编码、摘要、二维码、截图录屏和每日工作等 18 个工具，不调用模型。
