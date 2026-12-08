@@ -1,0 +1,99 @@
+DevDesk DSH 插件 0.1.1
+基于 DevDesk 桌面版 1.0.9，源码独立于桌面项目。
+
+一、适用范围
+本版面向 DeepSeek Harness 0.2.2-rc.1，Node.js >= 24.9.0；engines.dsh 精确声明 rc.1。
+0.1.1 是针对 rc.1 宿主的兼容修订包。旧 dsh-devdesk-0.1.0.tgz 仅面向 rc.5，保留但不要用于 rc.1；本版也不声称支持未测试的其他宿主版本。
+不是 Qoder 插件，不是独立 EXE，也不是已验证适配所有社区 DSH Desktop 版本的通用包。
+宿主需已有可运行的 Web profile，包含 connection、webServer、slots、layout 与 sidebar。
+插件已将工具库、中文/英文词典、JSON/二维码 worker 和前端资源打包，不使用 CDN。
+运行不需要模型配置或模型调用，但 DSH 宿主本身仍可能联网；安装宿主/依赖可能需要网络。
+
+二、安装预构建包（需由你在 DSH 环境中执行）
+本次没有修改或安装到你的 DSH profile，也没有发布到 npm/GitHub。
+桌面版（你提供的 D:/developsoft/DSH）：
+已只读核对 app.asar 内置 DSH 为 0.2.2-rc.1，Cordis 为 4.1.0；Connection、WebServer、home-paths 及 Cordis 的 Host 入口代码与本次测试依赖逐字节一致。
+1. 打开侧栏“插件”→“添加插件”（或下拉菜单“安装第三方插件”）。
+2. 在“包名或地址”中粘贴 D:/projects/devDesk/dsh-plugin/dsh-devdesk-0.1.1.tgz，点击“安装”。这是路径文本输入，不需要把文件放进 DSH 安装目录。
+3. 若旧 0.1.0 已在“已安装”中，先备份插件记录目录并通过界面卸载旧插件，再安装新包；若旧包仅因不兼容被拒绝，则直接安装新包。桌面 HMR 模式不支持对同名本地包直接覆盖，界面的注册表“升级”也不适用于本地 tgz。
+4. 若宿主提示重启，保存当前工作后重启 DSH；随后在侧栏打开 DevDesk。
+未自动执行上述安装/卸载或重启，未读取用户 profile、凭据和真实记录。
+
+官方 CLI 方式（仅在已配置官方 CLI 的环境使用；桌面版用户优先使用上述界面）：
+先核对：
+  node --version
+  dsh --version
+关闭对应宿主后，向已经存在且可运行的 Web profile 安装。下例假设它名为 web：
+  dsh plugin --profile web add "D:/projects/devDesk/dsh-plugin/dsh-devdesk-0.1.1.tgz" --save-exact --ignore-scripts
+  dsh --profile web --dump-config
+  dsh --profile web
+如你的现有 profile 不是 web，将上述 web 换为实际名称。不要向不存在的 profile 直接 add 后误认为已有 Web UI；官方 CLI 新建的插件 profile 默认仅基于 base。
+关闭对应宿主后，CLI 本地包同名替换使用 add 即可，无须先卸载；既有启用状态会保留。若旧包因版本不兼容从未安装成功，直接安装新包即可。不要强行跳过 engines 检查。
+启动后在 DSH 侧栏选择 DevDesk。若侧栏没有出现，先查看宿主版本、profile 与插件加载错误。
+不要直接双击 web/index.html，它必须通过已认证的 DSH 页面桥接打开。
+目录链接开发方式：
+  dsh plugin --profile web add "D:/projects/devDesk/dsh-plugin"
+链接安装依赖目录位置，移动/删除源码目录前请先卸载该链接。
+卸载插件（不自动删除记录）：
+  dsh plugin --profile web remove dsh-devdesk
+
+三、功能与差异
+保留 18 个工具入口：JSON、JWT、请求构建器、正则、文本比对、Cron、SQL、结构化对比、文本批处理、时间、编码、配置转换、加密摘要、密码、二维码、颜色、截图录屏、每日工作/灵感。
+保持中文/English 切换、配置注释保留、JSON 大数精度、按日汇总及进入每日工作自动选择当天。
+SQL、请求构建器只处理文本，不执行 SQL、HTTP 请求或 shell。
+截图：用户点击后通过 getDisplayMedia 选择共享源，截一帧后停止共享；可裁剪/文字/箭头/矩形/椭圆标记。也可导入本地 PNG/JPG。
+录屏：浏览器 MediaRecorder，无音频，最多 5 分钟/128 MiB，默认优先尝试可用 MP4，否则 WebM，也可手动选择容器，不做转码。格式探测不能保证编码器启动成功；若 MP4 失败或无数据，请选择 WebM 重试。
+不提供桌面 EXE 原生多显示器选区或固定区域录屏。系统/宿主未开放共享接口时，仅本地图片编辑可用。
+取色：EyeDropper；不支持时仍可颜色转换及系统颜色输入。
+剪贴板、截图、录屏需要安全上下文（localhost 或 HTTPS）及浏览器/宿主许可；插件不会绕过权限。
+所有导出使用浏览器下载；“已发起下载”不等于确认写入磁盘，请检查下载列表与实际文件。
+DSH 面板切换保留单个 DevDesk 页面实例；刷新、插件卸载、宿主关闭仍会清空普通工具输入和未下载的媒体。
+
+四、数据与保存
+默认记录目录：
+  $DSH_HOME/plugin-data/devdesk/
+未设置 DSH_HOME 时为：
+  ~/.dsh/plugin-data/devdesk/
+内部文件：notes.json、ideas.json；有效旧版本保留在 backup/notes.json、backup/ideas.json。
+使用同一 DSH_HOME 的多个 profile 共用此插件目录，但不会读取或改动桌面版 data 文件夹。
+支持宿主插件配置 dataDir 指定绝对父目录；实际记录放在该目录的 devdesk 子目录。应由宿主配置管理员设置，不接受浏览器请求指定文件路径。
+界面会显示实际目录。远程访问 DSH 时，计算与记录位于 DSH Host 机器，并非访问者的电脑；敏感内容请仅在可信本地宿主使用。
+工作记录、灵感与草稿为明文；请勿记录秘密。普通 Token/密钥/密码/工具输入不自动持久化，也不会注册为模型工具或主动交给模型。
+编辑停止 600ms 后保存，失焦/隐藏会尝试提交。关闭或刷新前，请等待“全部更改已保存”和“灵感与草稿已保存”。
+浏览器不能等待 Electron 原生关闭握手；离页确认也可能被宿主忽略。仅未保存记录尝试保留在同标签页 sessionStorage；受配额、隐私模式、崩溃和标签页生命周期限制，不保证恢复。
+发现恢复副本会弹出操作框，可导出 JSON、恢复并保存或明确丢弃。版本冲突时不覆盖宿主记录，先导出副本再重新读取。
+多页面/多进程保存采用内容版本校验、锁、原子写入与备份；损坏文件、符号链接、版本冲突会停止保存而非强行覆盖。遇到保存失败，请保留页面并导出内容备份，不要删除不明锁文件。
+JSON 文件在浏览器 worker 解析，上限 100 MiB；记录文件上限 20 MiB；RPC 请求上限 24 MiB，宿主可有更小限制。实际大数据可用性仍取决于内存与宿主限制。
+同源 iframe 用于界面/CSS隔离，不是对恶意宿主或其他同源插件的安全沙箱。Node 插件以宿主用户权限运行。
+
+五、独立源码与构建
+src/host.js             DSH Host入口、认证静态资源、RPC白名单
+src/client.js           DSH模块工厂、侧栏/主页面注册及iframe桥接
+src/bridge.js           浏览器能力和记录恢复
+src/runtime.cjs         隔离worker计算、固定路径存储/备份/版本校验
+src/browser/            浏览器截图录屏
+src/devdesk/            从桌面1.0.9独立复制并适配的工具与界面
+public/                 入口HTML和JSON worker
+lib/、web/              自包含构建产物，安装包直接使用，无需现场构建
+scripts/、tests/        构建与合成数据测试
+在此目录执行：
+  npm ci --ignore-scripts
+  npm run build
+  npm test
+  npm run test:ui
+  npm run pack:plugin
+UI测试默认使用本机 Microsoft Edge；测试不采集真实桌面、不读取系统剪贴板、不读取真实记录。
+.reference、node_modules、artifacts、tests、src 都不会进入预构建 npm 插件包；源码仍完整保留在独立文件夹。
+THIRD_PARTY_NOTICES.txt 包含已打包第三方依赖的许可证。
+
+六、验证边界
+验证采用隔离合成数据；官方 Cordis / Connection / WebServer 核心与完整 DSH Desktop 客户端不是同一层级。
+已比对官方 rc.1 与 rc.5：Connection Host、WebServer 和 home-paths 的运行代码一致，保留 Cordis 4.1.0 的局部 getter 上下文适配，不修改宿主注入配置。本次已将测试依赖及锁文件实际切换至 rc.1 后重新构建、验证，不是只放宽 engines 限制。
+实际检查结果以 artifacts 中的测试报告为准。不承诺未实测的宿主版本、系统权限、真实多屏捕获或强制关闭可靠性。
+未在你的实际 DSH Desktop/profile 中安装验收；首次使用请先用非敏感样例验证。
+
+官方依据：
+https://github.com/deepseek-ai/deepseek-harness
+https://www.npmjs.com/package/@deepseek-ai/dsh
+已核对官方 0.2.2-rc.1 发布包中的 manifest、lazy client factory、main/sidebar 槽位、认证 RPC/Fetch、同名包安装替换及生命周期接口；客户端 API 无需改写。
+真实 rc.1 核心集成和包检查：49 项通过、0 失败、5 项 Windows 文件符号链接创建权限条件跳过；浏览器合成数据检查：12 项通过。

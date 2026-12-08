@@ -1,0 +1,8 @@
+{
+  "name": "devdesk",
+  "displayName": "DevDesk",
+  "version": "0.1.0",
+  "description": "离线开发工具箱：JSON、JWT、SQL、Cron、加密摘要、二维码、截图录屏与每日工作记录。",
+  "author": { "name": "DevDesk" },
+  "keywords": ["qoder-plugin", "developer-tools"]
+}

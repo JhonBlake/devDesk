@@ -1,0 +1,8 @@
+node_modules/
+artifacts/
+src/generated/
+devdesk/lib/
+devdesk/web/
+devdesk/THIRD_PARTY_NOTICES.txt
+*.zip
+*.tgz
